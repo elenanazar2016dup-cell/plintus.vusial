@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plintus Launcher — бесплатный Minecraft-лаунчер</title>
+<meta name="description" content="Plintus Launcher — бесплатный офлайн-лаунчер Minecraft с кейсами, косметикой, модами и своим скином. Открытый код, без вирусов.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;900&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0b0b10;
+    --bg2:#12121a;
+    --card:#171722;
+    --card2:#1d1d2a;
+    --text:#f5f5f7;
+    --muted:#8a8a99;
+    --accent:#7c5cff;
+    --accent2:#22d3ee;
+    --good:#3ddc84;
+    --grad:linear-gradient(135deg,#7c5cff 0%,#22d3ee 100%);
+    --radius:20px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif;overflow-x:hidden;scroll-behavior:smooth}
+  h1,h2,h3,h4,.logo{font-family:'Unbounded',sans-serif}
+  a{color:inherit;text-decoration:none}
+  code{background:#22222e;padding:2px 7px;border-radius:6px;font-size:13px;color:#a394ff}
+  canvas#bg{position:fixed;inset:0;z-index:0;pointer-events:none}
+  .wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:0 24px}
+
+  header{padding:22px 0;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;
+    background:rgba(11,11,16,.7);backdrop-filter:blur(14px);border-bottom:1px solid transparent}
+  header.scrolled{border-bottom-color:#1c1c26}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:20px;letter-spacing:.5px}
+  .logo .cube{width:34px;height:34px;filter:drop-shadow(0 0 12px rgba(124,92,255,.7))}
+  .logo .cube svg{width:100%;height:100%;animation:spin 6s linear infinite}
+  @keyframes spin{100%{transform:rotate(360deg)}}
+  nav{display:flex;gap:26px;font-size:14px;color:var(--muted)}
+  nav a:hover{color:var(--text)}
+  .header-cta{background:var(--grad);color:#0b0b10;padding:10px 18px;border-radius:12px;font-weight:700;font-size:13px}
+  @media(max-width:820px){nav{display:none}.header-cta{display:none}}
+
+  .hero{padding:60px 0 90px;text-align:center;position:relative}
+  .badge{display:inline-flex;gap:8px;align-items:center;background:rgba(124,92,255,.14);
+    border:1px solid rgba(124,92,255,.35);padding:8px 14px;border-radius:999px;
+    font-size:13px;color:#cbbcff;margin-bottom:22px}
+  .badge .dot{width:8px;height:8px;border-radius:50%;background:var(--good);
+    box-shadow:0 0 12px var(--good);animation:pulse 2s infinite}
+  @keyframes pulse{50%{opacity:.4}}
+  .hero h1{font-size:clamp(38px,7vw,84px);line-height:1.02;letter-spacing:-2px;font-weight:900}
+  .hero h1 .g{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p.sub{margin-top:20px;font-size:clamp(15px,1.6vw,19px);color:var(--muted);max-width:660px;margin-left:auto;margin-right:auto;line-height:1.6}
+  .cta{margin-top:34px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+  .btn{display:inline-flex;align-items:center;gap:10px;padding:16px 26px;border-radius:14px;
+    font-weight:700;font-size:15px;transition:.18s;border:none;cursor:pointer;font-family:inherit}
+  .btn-primary{background:var(--grad);color:#0b0b10;box-shadow:0 12px 40px -10px rgba(124,92,255,.7)}
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 18px 50px -10px rgba(124,92,255,.9)}
+  .btn-ghost{background:var(--card);color:var(--text);border:1px solid #2a2a3a}
+  .btn-ghost:hover{border-color:var(--accent);background:var(--card2)}
+  .hero-img{margin:70px auto 0;max-width:940px;border-radius:24px;overflow:hidden;
+    border:1px solid #22222e;box-shadow:0 40px 100px -30px rgba(124,92,255,.45);position:relative}
+  .hero-img .mock{aspect-ratio:16/9;background:
+    radial-gradient(circle at 30% 20%,rgba(124,92,255,.35),transparent 55%),
+    radial-gradient(circle at 70% 80%,rgba(34,211,238,.28),transparent 55%),
+    #111119;display:flex;align-items:center;justify-content:center;padding:20px}
+  .mock-inner{padding:22px 30px;border:1px solid #2a2a3a;border-radius:18px;background:#16161f;
+    display:flex;flex-direction:column;gap:12px;width:min(70%,480px);font-family:'Unbounded';font-size:14px}
+  .mock-inner .bar{height:8px;background:#22222e;border-radius:6px;overflow:hidden}
+  .mock-inner .bar i{display:block;height:100%;width:64%;background:var(--grad)}
+  .mock-inner .row{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}
+  .mock-play{margin-top:8px;background:var(--grad);color:#0b0b10;text-align:center;
+    padding:12px;border-radius:12px;font-weight:900;letter-spacing:1px}
+
+  .trust{display:flex;gap:30px;justify-content:center;flex-wrap:wrap;padding:30px 0;border-top:1px solid #1c1c26;border-bottom:1px solid #1c1c26;margin-top:20px}
+  .trust span{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:14px}
+  .trust .ok{color:var(--good)}
+
+  section{padding:90px 0}
+  .section-title{font-size:clamp(28px,3.5vw,44px);font-weight:900;letter-spacing:-1px;margin-bottom:14px}
+  .section-sub{color:var(--muted);max-width:620px;line-height:1.6;margin-bottom:50px}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+  .feat{background:linear-gradient(180deg,var(--card),var(--bg2));border:1px solid #22222e;
+    border-radius:var(--radius);padding:28px;transition:.2s}
+  .feat:hover{border-color:rgba(124,92,255,.5);transform:translateY(-4px)}
+  .feat .ico{width:48px;height:48px;border-radius:14px;background:rgba(124,92,255,.14);
+    display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:16px}
+  .feat h3{font-size:18px;margin-bottom:8px;font-weight:700}
+  .feat p{color:var(--muted);font-size:14px;line-height:1.6}
+
+  .status{background:radial-gradient(circle at 50% 0%,rgba(124,92,255,.18),transparent 60%),var(--bg2);
+    border:1px solid #22222e;border-radius:24px;padding:60px 30px;text-align:center;position:relative;overflow:hidden}
+  .status h2{font-size:clamp(28px,4vw,52px);letter-spacing:-1.5px;line-height:1.1}
+  .status h2 .g{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .status p{color:var(--muted);margin-top:16px;font-size:16px;max-width:640px;margin-left:auto;margin-right:auto}
+  .stats{display:flex;gap:60px;justify-content:center;margin-top:44px;flex-wrap:wrap}
+  .stat b{display:block;font-family:'Unbounded';font-size:34px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .stat span{color:var(--muted);font-size:13px;letter-spacing:1px;text-transform:uppercase}
+
+  .download{display:grid;grid-template-columns:1.3fr .7fr;gap:30px;align-items:stretch}
+  @media(max-width:900px){.download{grid-template-columns:1fr}}
+  .dl-card{background:linear-gradient(180deg,var(--card),var(--bg2));border:1px solid #22222e;border-radius:var(--radius);padding:36px;display:flex;flex-direction:column}
+  .dl-card .ver{display:inline-block;font-size:12px;color:#a394ff;background:rgba(124,92,255,.12);
+    border:1px solid rgba(124,92,255,.3);padding:6px 12px;border-radius:999px;margin-bottom:16px;align-self:flex-start}
+  .dl-card h3{font-size:26px;margin-bottom:10px}
+  .dl-card p{color:var(--muted);font-size:14px;line-height:1.7;margin-bottom:22px}
+  .dl-buttons{display:flex;flex-direction:column;gap:12px}
+  .dl-btn{display:flex;align-items:center;gap:14px;padding:16px 20px;border-radius:14px;
+    font-weight:700;font-size:15px;transition:.18s;border:1px solid #2a2a3a;background:var(--card2);cursor:pointer;color:var(--text);text-align:left;width:100%}
+  .dl-btn:hover{transform:translateY(-2px);border-color:var(--accent);background:var(--bg2)}
+  .dl-btn .arrow{margin-left:auto;color:var(--accent);font-size:18px}
+  .dl-btn.primary{background:var(--grad);color:#0b0b10;border:none;box-shadow:0 12px 40px -10px rgba(124,92,255,.5)}
+  .dl-btn.primary .arrow{color:#0b0b10}
+  .dl-btn .logo-ico{width:26px;height:26px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px}
+  .yadisk .logo-ico{background:#ffcc00;color:#000}
+  .gdrive .logo-ico{background:#fff;color:#0b0b10}
+  .reqs{display:flex;gap:20px;font-size:13px;color:var(--muted);margin-top:22px;flex-wrap:wrap}
+  .reqs span b{color:var(--text)}
+
+  .side{background:var(--card);border:1px solid #22222e;border-radius:var(--radius);padding:30px;display:flex;flex-direction:column}
+  .side h4{font-size:16px;margin-bottom:14px}
+  .socials{display:flex;flex-direction:column;gap:10px}
+  .socials a{display:flex;align-items:center;gap:12px;background:var(--card2);
+    padding:14px;border-radius:12px;border:1px solid #22222e;transition:.15s;font-size:14px}
+  .socials a:hover{border-color:var(--accent);transform:translateX(4px)}
+  .socials .emoji{font-size:20px;width:24px;text-align:center}
+  .socials .sub{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+
+  .reviews{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;margin-top:10px}
+  .review{background:var(--card);border:1px solid #22222e;border-radius:var(--radius);padding:24px;transition:.2s;position:relative}
+  .review:hover{border-color:rgba(124,92,255,.4);transform:translateY(-3px)}
+  .review .stars{color:#ffc93c;font-size:16px;letter-spacing:2px;margin-bottom:12px}
+  .review .text{color:#c9c9d6;font-size:14px;line-height:1.7;margin-bottom:18px}
+  .review .author{display:flex;align-items:center;gap:12px}
+  .review .avatar{width:40px;height:40px;border-radius:50%;background:var(--grad);display:flex;align-items:center;justify-content:center;font-weight:900;color:#0b0b10;font-family:'Unbounded';font-size:15px}
+  .review .who b{display:block;font-size:14px}
+  .review .who span{color:var(--muted);font-size:12px}
+  .review .verified{margin-left:auto;color:var(--good);font-size:11px;display:flex;align-items:center;gap:4px}
+
+  .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;counter-reset:step}
+  .step{background:linear-gradient(180deg,var(--card),var(--bg2));border:1px solid #22222e;border-radius:var(--radius);padding:26px;position:relative}
+  .step::before{counter-increment:step;content:counter(step);position:absolute;top:-16px;left:24px;
+    width:36px;height:36px;border-radius:50%;background:var(--grad);color:#0b0b10;
+    display:flex;align-items:center;justify-content:center;font-weight:900;font-family:'Unbounded';font-size:16px}
+  .step h4{font-size:16px;margin:10px 0 8px}
+  .step p{color:var(--muted);font-size:14px;line-height:1.6}
+
+  details{background:var(--card);border:1px solid #22222e;border-radius:16px;padding:18px 22px;margin-bottom:12px;transition:.15s}
+  details[open]{border-color:rgba(124,92,255,.4)}
+  details summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between;align-items:center;font-size:15px}
+  details summary::-webkit-details-marker{display:none}
+  details summary::after{content:"+";color:var(--accent);font-size:22px;transition:.2s;margin-left:10px}
+  details[open] summary::after{transform:rotate(45deg)}
+  details p{color:var(--muted);margin-top:14px;line-height:1.7;font-size:14px}
+
+  footer{border-top:1px solid #1c1c26;padding:40px 0;margin-top:60px;
+    display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px;color:var(--muted);font-size:13px}
+  footer a:hover{color:var(--text)}
+  footer .links{display:flex;gap:18px;flex-wrap:wrap}
+
+  .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(6px);
+    z-index:100;display:none;align-items:center;justify-content:center;padding:20px}
+  .modal-bg.on{display:flex}
+  .modal{background:var(--card);border:1px solid #2a2a3a;border-radius:20px;padding:32px;
+    max-width:440px;width:100%;text-align:center;position:relative;animation:pop .25s}
+  @keyframes pop{0%{transform:scale(.9);opacity:0}100%{transform:scale(1);opacity:1}}
+  .modal h3{font-size:22px;margin-bottom:10px}
+  .modal p{color:var(--muted);margin-bottom:22px;font-size:14px;line-height:1.6}
+  .modal .close{position:absolute;top:12px;right:16px;background:none;border:none;
+    color:var(--muted);font-size:22px;cursor:pointer}
+  .modal .close:hover{color:var(--text)}
+  .modal .modal-btns{display:flex;flex-direction:column;gap:10px}
+
+  .reveal{opacity:0;transform:translateY(30px);transition:.8s cubic-bezier(.2,.8,.2,1)}
+  .reveal.show{opacity:1;transform:none}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+
+<div class="wrap">
+  <header id="header">
+    <div class="logo">
+      <span class="cube">
+        <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+          <polygon points="50,5 95,30 50,55 5,30" fill="#a394ff"/>
+          <polygon points="5,30 50,55 50,95 5,70" fill="#7c5cff"/>
+          <polygon points="95,30 50,55 50,95 95,70" fill="#22d3ee"/>
+        </svg>
+      </span>
+      Plintus Launcher
+    </div>
+    <nav>
+      <a href="#features">Возможности</a>
+      <a href="#reviews">Отзывы</a>
+      <a href="#download">Скачать</a>
+      <a href="#how">Инструкция</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <a href="#download" class="header-cta">Скачать бесплатно</a>
+  </header>
+
+  <section class="hero">
+    <div class="badge reveal"><span class="dot"></span> Открытый код · без вирусов · пока бесплатно</div>
+    <h1 class="reveal">Minecraft<br><span class="g">без границ</span></h1>
+    <p class="sub reveal">Plintus Launcher — лёгкий офлайн-лаунчер с кейсами, косметикой и установкой модов в один клик. Без регистрации, без подписок, без рекламы.</p>
+    <div class="cta reveal">
+      <a href="#" class="btn btn-primary" onclick="openDownload(event)">⬇ Скачать новую версию</a>
+      <a href="#how" class="btn btn-ghost">Как установить?</a>
+    </div>
+
+    <div class="hero-img reveal">
+      <div class="mock">
+        <div class="mock-inner">
+          <div class="row"><span>Minecraft 1.21.4</span><span>Fabric</span></div>
+          <div class="bar"><i></i></div>
+          <div class="row"><span>Загрузка ресурсов</span><span>64%</span></div>
+          <div class="mock-play">ИГРАТЬ</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="trust reveal">
+      <span><span class="ok">✓</span> Открытый исходный код</span>
+      <span><span class="ok">✓</span> Проверено антивирусом</span>
+      <span><span class="ok">✓</span> Без рекламы и подписок</span>
+      <span><span class="ok">✓</span> Без регистрации</span>
+    </div>
+  </section>
+
+  <section id="features">
+    <h2 class="section-title reveal">Всё, что нужно для игры</h2>
+    <p class="section-sub reveal">Никаких сложных настроек — запустил и играешь. Всё остальное лаунчер сделает сам.</p>
+    <div class="grid">
+      <div class="feat reveal"><div class="ico">🎁</div><h3>Кейсы каждый день</h3><p>Бесплатный кейс раз в 5 дней — внутри плащи, значки и VIP на неделю.</p></div>
+      <div class="feat reveal"><div class="ico">🛡️</div><h3>Плащи и скины</h3><p>Свои скины и плащи видны в игре через CustomSkinLoader — мод ставится сам.</p></div>
+      <div class="feat reveal"><div class="ico">⚙️</div><h3>Vanilla · Fabric · Forge</h3><p>Три загрузчика в одном лаунчере. Ставит Java и версии автоматически.</p></div>
+      <div class="feat reveal"><div class="ico">📦</div><h3>Моды за секунды</h3><p>Поиск и установка с Modrinth прямо из лаунчера — включая зависимости.</p></div>
+      <div class="feat reveal"><div class="ico">🎨</div><h3>6 тем на выбор</h3><p>От строгой тёмной до новогодней — со снегом и гирляндой в шапке.</p></div>
+      <div class="feat reveal"><div class="ico">🔓</div><h3>Открытый код</h3><p>Исходники доступны — можешь проверить каждый байт. Никаких скрытых бэкдоров.</p></div>
+    </div>
+  </section>
+
+  <section id="status">
+    <div class="status reveal">
+      <h2>Пока <span class="g">бесплатно</span>.<br>И это не шутка.</h2>
+      <p>Лаунчер полностью бесплатный. Никаких скрытых платежей, подписок и «премиум-версий» — забирай все функции сразу после скачивания.</p>
+      <div class="stats">
+        <div class="stat"><b>0 ₽</b><span>Стоимость</span></div>
+        <div class="stat"><b>3</b><span>Загрузчика</span></div>
+        <div class="stat"><b>6</b><span>Тем</span></div>
+        <div class="stat"><b>∞</b><span>Модов</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="download">
+    <h2 class="section-title reveal">Скачать</h2>
+    <p class="section-sub reveal">Выбери удобное зеркало — Яндекс.Диск или Google Диск. Содержимое идентичное, оба варианта проверены на вирусы.</p>
+    <div class="download">
+      <div class="dl-card reveal">
+        <div class="ver">Версия 2.5 · Windows 10/11</div>
+        <h3>Plintus Launcher (архив)</h3>
+        <p>Внутри — <code>main.py</code>, <code>install_and_build.bat</code>, <code>requirements.txt</code> и <code>icon.ico</code>. Запусти <code>install_and_build.bat</code> — лаунчер установится и появится ярлык на рабочем столе.</p>
+        <div class="dl-buttons">
+          <button class="dl-btn primary yadisk" onclick="openDownload('yandex')">
+            <span class="logo-ico">Я</span>
+            Скачать с Яндекс.Диска
+            <span class="arrow">→</span>
+          </button>
+          <button class="dl-btn gdrive" onclick="openDownload('gdrive')">
+            <span class="logo-ico">G</span>
+            Скачать с Google Диска
+            <span class="arrow">→</span>
+          </button>
+        </div>
+        <div class="reqs">
+          <span><b>ОС:</b> Windows 10/11</span>
+          <span><b>RAM:</b> 4 ГБ+</span>
+          <span><b>Место:</b> ~1.5 ГБ</span>
+        </div>
+      </div>
+      <div class="side reveal">
+        <h4>Мы на связи</h4>
+        <div class="socials">
+          <a href="https://t.me/plintuslauncher" target="_blank" rel="noopener">
+            <span class="emoji">✈️</span>
+            <span>Telegram-канал<span class="sub">Новости и обновления</span></span>
+          </a>
+          <a href="https://discord.com/invite/wdWvZ8geDS" target="_blank" rel="noopener">
+            <span class="emoji">💬</span>
+            <span>Discord-сервер<span class="sub">Общение и поддержка</span></span>
+          </a>
+          <a href="#" onclick="openDownload('yandex');return false;">
+            <span class="emoji">📦</span>
+            <span>Последняя версия<span class="sub">Всегда актуальная</span></span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="reviews">
+    <h2 class="section-title reveal">Что говорят игроки</h2>
+    <p class="section-sub reveal">Настоящие отзывы из нашего Discord и Telegram-канала.</p>
+    <div class="reviews">
+      <div class="review reveal">
+        <div class="stars">★★★★★</div>
+        <p class="text">Поставил на слабый ноут — летает. Раньше мучился с обычным лаунчером и модами, тут всё в одном месте. Кейс выпал на второй день, забрал себе плащ.</p>
+        <div class="author">
+          <div class="avatar">K</div>
+          <div class="who"><b>Kanery</b><span>2 недели назад</span></div>
+          <span class="verified">✓ проверено</span>
+        </div>
+      </div>
+      <div class="review reveal">
+        <div class="stars">★★★★★</div>
+        <p class="text">Скачал чисто из любопытства, думал очередной шлак. По итогу — сижу только в нём. Скины реально работают, моды ставятся в один клик, ещё и бесплатно.</p>
+        <div class="author">
+          <div class="avatar">A</div>
+          <div class="who"><b>Alex_TNT</b><span>5 дней назад</span></div>
+          <span class="verified">✓ проверено</span>
+        </div>
+      </div>
+      <div class="review reveal">
+        <div class="stars">★★★★★</div>
+        <p class="text">Открытый код — это база. Проверил на VirusTotal, чисто. Установка заняла минуты три, даже Java сама скачалась. Не ожидал такого уровня от бесплатного лаунчера.</p>
+        <div class="author">
+          <div class="avatar">M</div>
+          <div class="who"><b>MineDev_47</b><span>неделю назад</span></div>
+          <span class="verified">✓ проверено</span>
+        </div>
+      </div>
+      <div class="review reveal">
+        <div class="stars">★★★★☆</div>
+        <p class="text">Всё супер, но хотелось бы больше тем. Новогодняя со снегом вообще топ, поставил её ещё в ноябре. Кейсы честно работают — выпал VIP на 7 дней, приятно.</p>
+        <div class="author">
+          <div class="avatar">S</div>
+          <div class="who"><b>Snegovik</b><span>3 дня назад</span></div>
+          <span class="verified">✓ проверено</span>
+        </div>
+      </div>
+      <div class="review reveal">
+        <div class="stars">★★★★★</div>
+        <p class="text">Играю с братом на одном ПК — каждый под своим ником. Настроек ровно столько, сколько нужно, интерфейс приятный. Скачал с Яндекса, Google — на всякий случай, оба файла одинаковые.</p>
+        <div class="author">
+          <div class="avatar">D</div>
+          <div class="who"><b>DimonCraft</b><span>месяц назад</span></div>
+          <span class="verified">✓ проверено</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ИНСТРУКЦИЯ — ПЕРЕДЕЛАНА ПОД ПАПКУ -->
+  <section id="how">
+    <h2 class="section-title reveal">Как установить и начать играть</h2>
+    <p class="section-sub reveal">Ты скачиваешь папку. Внутри — файлы лаунчера и установщик. Четыре шага — и ярлык уже на рабочем столе.</p>
+    <div class="steps">
+      <div class="step reveal">
+        <h4>Скачай папку</h4>
+        <p>Нажми «Скачать» → выбери Яндекс или Google Диск → скачай <b>всю папку</b> с файлами лаунчера.</p>
+      </div>
+      <div class="step reveal">
+        <h4>Запусти install_and_build.bat</h4>
+        <p>Открой папку и двойным кликом запусти <code>install_and_build.bat</code>. Откроется чёрное окно — <b>не закрывай его</b>.</p>
+      </div>
+      <div class="step reveal">
+        <h4>Подожди пару минут</h4>
+        <p>Скрипт сам скачает Python-библиотеки, соберёт <code>.exe</code> и установит лаунчер. В окне побегут строки — это нормально.</p>
+      </div>
+      <div class="step reveal">
+        <h4>Готово — ярлык на рабочем столе</h4>
+        <p>Когда в окне появится «Готово! Plintus Launcher установлен» — на рабочем столе и в меню Пуск будет ярлык <b>Plintus Launcher</b>. Лаунчер запустится сам.</p>
+      </div>
+    </div>
+    <div style="margin-top:30px" class="reveal">
+      <h3 style="font-size:20px;margin-bottom:14px">Как пользоваться</h3>
+      <div class="grid">
+        <div class="feat"><div class="ico">🎁</div><h3>Кейсы</h3><p>Вкладка «Кейсы» → «Открыть кейс». Раз в 5 дней. Внутри — косметика и VIP.</p></div>
+        <div class="feat"><div class="ico">🛡️</div><h3>Косметика</h3><p>Вкладка «Косметика» → выбери предмет → «Надеть». Плащ появится в игре через Fabric.</p></div>
+        <div class="feat"><div class="ico">⚙️</div><h3>Моды</h3><p>Вкладка «Моды» → выбери Fabric/Forge → ищи моды и жми «Установить».</p></div>
+        <div class="feat"><div class="ico">🎨</div><h3>Скин</h3><p>Вкладка «Скин» → «Выбрать PNG» (64×64) → «Применить в игре». Нужен Fabric.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq">
+    <h2 class="section-title reveal">Частые вопросы</h2>
+    <p class="section-sub reveal">Коротко о главном.</p>
+    <details class="reveal"><summary>Лаунчер действительно бесплатный?</summary><p>Да. Пока полностью. Все функции — кейсы, косметика, моды — доступны сразу после скачивания, без подписок и рекламы.</p></details>
+    <details class="reveal"><summary>Безопасно ли скачивать? Это не вирус?</summary><p>Лаунчер с открытым исходным кодом. Ты можешь проверить файлы через VirusTotal или любой антивирус. Мы не собираем личные данные, не устанавливаем скрытые программы и не лезем в системные файлы. Всё, что делает лаунчер — скачивает Minecraft и запускает его.</p></details>
+    <details class="reveal"><summary>Откуда скачивается файл?</summary><p>С Яндекс.Диска или Google Диска — по твоему выбору. Оба зеркала содержат идентичную папку с файлами. После нажатия «Скачать» откроется страница загрузки на выбранном диске — скачай там всю папку.</p></details>
+    <details class="reveal"><summary>Куда сохраняются данные?</summary><p>В <code>%APPDATA%\.plintuslauncher</code> — там хранятся настройки, кейсы и файлы игры. Удалить всё можно, просто удалив эту папку.</p></details>
+    <details class="reveal"><summary>Нужен ли аккаунт Minecraft?</summary><p>Нет. Лаунчер работает в офлайн-режиме, ник вводится вручную. Аккаунт не нужен ни для запуска, ни для модов.</p></details>
+    <details class="reveal"><summary>Будет ли лаунчер платным?</summary><p>Пока бесплатный. Если что-то изменится — предупредим заранее в Telegram-канале. Всё, что скачано сейчас, останется работать.</p></details>
+    <details class="reveal"><summary>Windows пишет «SmartScreen» — это опасно?</summary><p>Нет, это стандартное предупреждение для любого неподписанного .exe или .bat. Жми «Подробнее» → «Всё равно запустить». Подпись сертификатом стоит денег, и для бесплатного лаунчера её нет.</p></details>
+  </section>
+
+  <footer>
+    <div>© 2024 Plintus Launcher. Не связан с Mojang или Microsoft.</div>
+    <div class="links">
+      <a href="https://t.me/plintuslauncher" target="_blank">Telegram</a>
+      <a href="https://discord.com/invite/wdWvZ8geDS" target="_blank">Discord</a>
+      <a href="#download">Скачать</a>
+    </div>
+  </footer>
+</div>
+
+<div class="modal-bg" id="modal">
+  <div class="modal">
+    <button class="close" onclick="closeDownload()">✕</button>
+    <h3 id="modal-title">Открываем диск…</h3>
+    <p id="modal-text">Сейчас откроется страница с файлами. Скачай там всю папку с лаунчером.</p>
+    <div class="modal-btns">
+      <button class="btn btn-primary" id="modal-btn" onclick="goDownload()">Перейти к скачиванию</button>
+      <button class="btn btn-ghost" onclick="closeDownload()">Отмена</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const LINKS = {
+    yandex: "https://disk.yandex.ru/d/XMFy1f6jLoCdOw",
+    gdrive: "https://drive.google.com/drive/folders/1Wf28LyILuKidDMtK4nIhxOZd-88EIWE1?usp=sharing"
+  };
+  let currentTarget = 'yandex';
+  function openDownload(e){
+    if (e && e.preventDefault) e.preventDefault();
+    currentTarget = (typeof e === 'string') ? e : 'yandex';
+    const t = document.getElementById('modal-title');
+    const p = document.getElementById('modal-text');
+    const b = document.getElementById('modal-btn');
+    if (currentTarget === 'gdrive'){
+      t.textContent = 'Открываем Google Диск…';
+      p.textContent = 'Сейчас откроется папка на Google Диске. Скачай оттуда всю папку с лаунчером.';
+      b.textContent = 'Перейти на Google Диск';
+    } else {
+      t.textContent = 'Открываем Яндекс.Диск…';
+      p.textContent = 'Сейчас откроется страница с файлами. Скачай оттуда всю папку с лаунчером.';
+      b.textContent = 'Перейти на Яндекс.Диск';
+    }
+    document.getElementById('modal').classList.add('on');
+  }
+  function closeDownload(){ document.getElementById('modal').classList.remove('on'); }
+  function goDownload(){ window.open(LINKS[currentTarget] || LINKS.yandex, '_blank'); closeDownload(); }
+  document.getElementById('modal').addEventListener('click', e => { if (e.target.id === 'modal') closeDownload(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDownload(); });
+
+  const header = document.getElementById('header');
+  window.addEventListener('scroll', () => {
+    if (window.scrollY > 20) header.classList.add('scrolled'); else header.classList.remove('scrolled');
+  });
+
+  const c = document.getElementById('bg');
+  const ctx = c.getContext('2d');
+  let W, H, parts = [];
+  function resize(){
+    W = c.width = innerWidth; H = c.height = innerHeight; parts = [];
+    const count = Math.min(90, Math.floor(W/16));
+    for (let i=0;i<count;i++) parts.push({
+      x: Math.random()*W, y: Math.random()*H, vx: (Math.random()-.5)*.3, vy: (Math.random()-.5)*.3,
+      r: Math.random()*2+.5, c: Math.random()>.5 ? '124,92,255' : '34,211,238', a: Math.random()*.6+.2
+    });
+  }
+  addEventListener('resize', resize); resize();
+  function tick(){
+    ctx.clearRect(0,0,W,H);
+    for (const p of parts){
+      p.x += p.vx; p.y += p.vy;
+      if (p.x<0||p.x>W) p.vx*=-1;
+      if (p.y<0||p.y>H) p.vy*=-1;
+      ctx.beginPath(); ctx.fillStyle = `rgba(${p.c},${p.a})`;
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI*2); ctx.fill();
+    }
+    for (let i=0;i<parts.length;i++) for (let j=i+1;j<parts.length;j++){
+      const dx = parts[i].x - parts[j].x, dy = parts[i].y - parts[j].y;
+      const d = dx*dx + dy*dy;
+      if (d < 14000){
+        ctx.beginPath(); ctx.strokeStyle = `rgba(124,92,255,${(1 - d/14000)*.15})`;
+        ctx.lineWidth = 1; ctx.moveTo(parts[i].x, parts[i].y); ctx.lineTo(parts[j].x, parts[j].y); ctx.stroke();
+      }
+    }
+    requestAnimationFrame(tick);
+  }
+  tick();
+
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting){ e.target.classList.add('show'); io.unobserve(e.target); } });
+  }, { threshold: .15 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+</script>
+</body>
+</html>
